@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-tag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pi Doctor Global</title>
+    <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pi-purple: #5a1d8a;
+            --pi-purple-light: #7b2dba;
+            --pi-gold: #f5a623;
+            --pi-gold-light: #ffc44d;
+            --bg: #0d0a14;
+            --card: #1a1225;
+            --card2: #221633;
+            --text: #f0eaf8;
+            --text-muted: #9b89b5;
+            --success: #00c98d;
+            --danger: #ff4d6d;
+            --border: rgba(123,45,186,0.3);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background mesh */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(90,29,138,0.4) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(245,166,35,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(26,18,37,0.8) 0%, transparent 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Header */
+        header {
+            position: relative;
+            z-index: 10;
+            background: rgba(26,18,37,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--pi-gold);
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--pi-purple), var(--pi-gold));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .lang-switcher {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-lang {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .btn-lang:hover, .btn-lang.active {
+            background: var(--pi-purple);
+            color: white;
+            border-color: var(--pi-purple-light);
+        }
+
+        /* Main container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        /* Hero section */
+        .hero {
+            text-align: center;
+            padding: 2rem 0 1.5rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(245,166,35,0.15);
+            border: 1px solid rgba(245,166,35,0.3);
+            color: var(--pi-gold);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, var(--pi-gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 24px;
+            border-radius: 14px;
+            border: none;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pi-purple), var(--pi-purple-light));
+            color: white;
+            box-shadow: 0 4px 20px rgba(90,29,138,0.4);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(90,29,138,0.6);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--pi-gold), var(--pi-gold-light));
+            color: #1a0a00;
+            box-shadow: 0 4px 20px rgba(245,166,35,0.3);
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(245,166,35,0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00875f, var(--success));
+            color: white;
+            box-shadow: 0 4px 20px rgba(0,201,141,0.3);
+        }
+
+        /* Status badge */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .status-online {
+            background: rgba(0,201,141,0.15);
+            border: 1px solid rgba(0,201,141,0.3);
+            color: var(--success);
+        }
+
+        .dot-pulse {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Emergency section */
+        .emergency-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .emergency-icon {
+            width: 40px; height: 40px;
+            background: rgba(255,77,109,0.2);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .emergency-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        .emergency-country {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .emerg-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .emerg-item {
+            background: var(--card2);
+            border: 1px solid rgba(255,77,109,0.2);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .emerg-item:hover {
+            border-color: var(--danger);
+            background: rgba(255,77,109,0.1);
+        }
+
+        .emerg-item-icon { font-size: 1.3rem; margin-bottom: 4px; }
+        .emerg-item-label { font-size: 0.72rem; color: var(--text-muted); }
+        .emerg-item-number { font-size: 1.1rem; font-weight: 900; color: var(--danger); font-family: 'Space Grotesk', sans-serif; }
+
+        /* Map button */
+        .map-section { margin-top: 1rem; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .toast.success { border-color: var(--success); color: var(--success); }
+        .toast.error { border-color: var(--danger); color: var(--danger); }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px; height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Steps indicator */
+        .steps {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .step-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            width: 24px;
+            border-radius: 4px;
+            background: var(--pi-gold);
+        }
+
+        /* Feature list */
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .feature-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .feature-list li span:first-child {
+            width: 28px; height: 28px;
+            background: rgba(90,29,138,0.3);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Payment info box */
+        .pay-info {
+            background: rgba(245,166,35,0.1);
+            border: 1px solid rgba(245,166,35,0.2);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+        }
+
+        .pay-info-icon { font-size: 1.5rem; }
+
+        .pay-info-text { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+
+        .pay-amount {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--pi-gold);
+            margin-right: auto;
+        }
+
+        /* Location info */
+        .location-info {
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <div class="logo-icon">🏥</div>
+        <span>Pi Doctor</span>
+    </div>
+    <div class="lang-switcher">
+        <button class="btn-lang active" onclick="setLanguage('ar')" id="lang-ar">ع</button>
+        <button class="btn-lang" onclick="setLanguage('en')" id="lang-en">En</button>
+        <button class="btn-lang" onclick="setLanguage('fr')" id="lang-fr">Fr</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- Step dots -->
+    <div class="steps">
+        <div class="step-dot active" id="dot1"></div>
+        <div class="step-dot" id="dot2"></div>
+        <div class="step-dot" id="dot3"></div>
+    </div>
+
+    <!-- SCREEN 1: Welcome / Login -->
+    <div id="screen-login">
+        <div class="hero">
+            <div class="hero-badge">🌍 <span id="t-global">منصة طبية عالمية</span></div>
+            <h1 id="t-title">طبيب Pi العالمي</h1>
+            <p id="t-welcome">اعثر على أقرب طبيب وأرقام الطوارئ في أي مكان حول العالم.</p>
+        </div>
+
+        <div class="card">
+            <ul class="feature-list">
+                <li><span>📍</span> <span id="t-f1">تحديد موقعك الفعلي تلقائياً</span></li>
+                <li><span>🚨</span> <span id="t-f2">أرقام طوارئ محلية لكل دولة</span></li>
+                <li><span>🗺️</span> <span id="t-f3">خريطة لأقرب مستشفى أو طبيب</span></li>
+                <li><span>🔒</span> <span id="t-f4">دفع آمن عبر Pi Network</span></li>
+            </ul>
+
+            <hr class="divider">
+
+            <button class="btn btn-primary" onclick="login()" id="btn-login">
+                <span>π</span> <span id="t-login-btn">تسجيل الدخول عبر Pi</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: Payment -->
+    <div id="screen-payment" class="hidden">
+        <div class="hero">
+            <div class="status-badge status-online">
+                <div class="dot-pulse"></div>
+                <span id="t-logged-as">مرحباً</span> <span id="username-display"></span>
+            </div>
+            <h1 id="t-pay-title">تفعيل الخدمة</h1>
+            <p id="t-pay-desc">ادفع 0.1 Pi لتفعيل تحديد موقعك والوصول لبيانات الطوارئ.</p>
+        </div>
+
+        <div class="card">
+            <div class="pay-info">
+                <div class="pay-info-icon">π</div>
+                <div class="pay-info-text" id="t-pay-info">رسوم الخدمة لمرة واحدة — تشمل تحديد الموقع + أرقام الطوارئ + فتح الخريطة.</div>
+                <div class="pay-amount">0.1 π</div>
+            </div>
+
+            <button class="btn btn-gold" onclick="startPayment()" id="btn-pay">
+                <span>🔓</span> <span id="t-pay-btn">ادفع 0.1 Pi وابدأ</span>
+            </button>
+
+            <p style="text-align:center; color: var(--text-muted); font-size:0.8rem; margin-top:10px;" id="t-secure">🔒 معاملة آمنة عبر Pi Network</p>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: Results -->
+    <div id="screen-results" class="hidden">
+        <div class="hero">
+            <div class="status-badge status-online">
+                <div class="dot-pulse"></div>
+                <span id="t-active">الخدمة مفعّلة</span>
+            </div>
+            <h1 id="t-results-title">موقعك وطوارئك</h1>
+        </div>
+
+        <!-- Location info -->
+        <div class="location-info">
+            <span>📍</span>
+            <span id="location-text">جاري تحديد الموقع...</span>
+        </div>
+
+        <!-- Emergency card -->
+        <div class="card">
+            <div class="emergency-header">
+                <div class="emergency-icon">🚨</div>
+                <div>
+                    <div class="emergency-title" id="t-emerg-title">أرقام الطوارئ</div>
+                    <div class="emergency-country" id="emerg-country"></div>
+                </div>
+            </div>
+
+            <div class="emerg-grid" id="emerg-contacts"></div>
+
+            <hr class="divider">
+
+            <div class="map-section">
+                <a id="map-link" href="#" target="_blank" class="btn btn-success">
+                    <span>🗺️</span> <span id="t-map-btn">فتح الخريطة لأقرب طبيب</span>
+                </a>
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="resetApp()" style="margin-top:0.5rem;" id="t-reset-btn">
+            🔄 <span id="t-reset">بحث جديد</span>
+        </button>
+    </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// 1. i18n — Language database
+// ============================================================
+const i18n = {
+    ar: {
+        dir: "rtl",
+        global: "منصة طبية عالمية",
+        title: "طبيب العالمي",
+        welcome: "اعثر على أقرب طبيب وأرقام الطوارئ في أي مكان حول العالم.",
+        f1: "تحديد موقعك الفعلي تلقائياً",
+        f2: "أرقام طوارئ محلية لكل دولة",
+        f3: "خريطة لأقرب مستشفى أو طبيب",
+        f4: "دخول آمن عبر Pi Network",
+        loginBtn: "تسجيل الدخول عبر Pi",
+        loggedAs: "مرحباً",
+        payTitle: "تفعيل الخدمة",
+        payDesc: "ادفع 0.1 Pi لتفعيل تحديد موقعك والوصول لبيانات الطوارئ.",
+        payInfo: "رسوم الخدمة لمرة واحدة — تشمل تحديد الموقع + أرقام الطوارئ + فتح الخريطة.",
+        payBtn: "ادفع 0.1 Pi وابدأ",
+        secure: "🔒 معاملة آمنة عبر Pi Network",
+        active: "الخدمة مفعّلة",
+        resultsTitle: "موقعك وطوارئك",
+        emergTitle: "أرقام الطوارئ",
+        mapBtn: "فتح الخريطة لأقرب طبيب",
+        reset: "بحث جديد",
+        locating: "جاري تحديد الموقع...",
+        locationFound: "تم تحديد الموقع",
+        authError: "فشل تسجيل الدخول. تأكد من تطبيق Pi.",
+        payError: "فشل الدفع. حاول مرة أخرى.",
+        geoError: "لا يمكن تحديد موقعك. يرجى السماح بالوصول.",
+        processing: "جاري المعالجة...",
+        paySuccess: "✅ تم الدفع بنجاح!",
+        verifying: "جاري التحقق..."
+    },
+    en: {
+        dir: "ltr",
+        global: "Global Medical Platform",
+        title: "Doctor Global",
+        welcome: "Find the nearest doctor and emergency numbers anywhere in the world.",
+        f1: "Automatic real-time location detection",
+        f2: "Local emergency numbers for every country",
+        f3: "Map to the nearest hospital or doctor",
+        f4: "Secure login via Pi Network",
+        loginBtn: "Login with Pi",
+        loggedAs: "Hello",
+        payTitle: "Activate Service",
+        payDesc: "Pay 0.1 Pi to activate location tracking and access emergency data.",
+        payInfo: "One-time fee — includes location + emergency numbers + map.",
+        payBtn: "Pay 0.1 Pi & Start",
+        secure: "🔒 Secure transaction via Pi Network",
+        active: "Service Active",
+        resultsTitle: "Your Location & Emergency",
+        emergTitle: "Emergency Numbers",
+        mapBtn: "Open Map for Nearest Doctor",
+        reset: "New Search",
+        locating: "Detecting location...",
+        locationFound: "Location detected",
+        authError: "Login failed. Make sure Pi app is open.",
+        payError: "Payment failed. Please try again.",
+        geoError: "Cannot detect your location. Please allow access.",
+        processing: "Processing...",
+        paySuccess: "✅ Payment successful!",
+        verifying: "Verifying..."
+    },
+    fr: {
+        dir: "ltr",
+        global: "Plateforme Médicale Mondiale",
+        title: "Docteur Global",
+        welcome: "Trouvez le médecin le plus proche et les numéros d'urgence partout dans le monde.",
+        f1: "Détection automatique de votre position",
+        f2: "Numéros d'urgence locaux pour chaque pays",
+        f3: "Carte vers l'hôpital le plus proche",
+        f4: "Connexion sécurisée via Pi Network",
+        loginBtn: "Se connecter avec Pi",
+        loggedAs: "Bonjour",
+        payTitle: "Activer le Service",
+        payDesc: "Payez 0.1 Pi pour activer la localisation.",
+        payInfo: "Frais unique — inclut localisation + urgences + carte.",
+        payBtn: "Payer 0.1 Pi et Commencer",
+        secure: "🔒 Transaction sécurisée via Pi Network",
+        active: "Service Actif",
+        resultsTitle: "Votre Position & Urgences",
+        emergTitle: "Numéros d'Urgence",
+        mapBtn: "Ouvrir la Carte",
+        reset: "Nouvelle Recherche",
+        locating: "Détection en cours...",
+        locationFound: "Position détectée",
+        authError: "Échec de connexion. Vérifiez l'app Pi.",
+        payError: "Paiement échoué. Réessayez.",
+        geoError: "Impossible de détecter votre position.",
+        processing: "Traitement en cours...",
+        paySuccess: "✅ Paiement réussi !",
+        verifying: "Vérification..."
+    }
+};
+
+// ============================================================
+// 2. Emergency numbers database
+// ============================================================
+const emergencyDB = {
+    SA: { country: "المملكة العربية السعودية 🇸🇦", numbers: [
+        { icon: "🚑", label: "إسعاف", number: "911" },
+        { icon: "🔥", label: "إطفاء", number: "911" },
+        { icon: "👮", label: "شرطة", number: "911" },
+        { icon: "🏥", label: "هلال أحمر", number: "911" }
+    ]},
+    EG: { country: "مصر 🇪🇬", numbers: [
+        { icon: "🚑", label: "إسعاف", number: "123" },
+        { icon: "🔥", label: "إطفاء", number: "180" },
+        { icon: "👮", label: "شرطة", number: "122" },
+        { icon: "🚔", label: "نجدة", number: "122" }
+    ]},
+    DZ: { country: "الجزائر 🇩🇿", numbers: [
+        { icon: "🚑", label: "إسعاف", number: "14" },
+        { icon: "🔥", label: "إطفاء", number: "14" },
+        { icon: "👮", label: "شرطة", number: "17" },
+        { icon: "🛡️", label: "درك", number: "1055" }
+    ]},
+    MA: { country: "المغرب 🇲🇦", numbers: [
+        { icon: "🚑", label: "إسعاف", number: "150" },
+        { icon: "🔥", label: "إطفاء", number: "15" },
+        { icon: "👮", label: "شرطة", number: "19" },
+        { icon: "🛡️", label: "درك", number: "177" }
+    ]},
+    TN: { country: "تونس 🇹🇳", numbers: [
+        { icon: "🚑", label: "إسعاف", number: "190" },
+        { icon: "🔥", label: "إطفاء", number: "198" },
+        { icon: "👮", label: "شرطة", number: "197" },
+        { icon: "🛡️", label: "حرس وطني", number: "193" }
+    ]},
+    IQ: { country: "العراق 🇮🇶", numbers: [
+        { icon: "🚑", label: "إسعاف", number: "122" },
+        { icon: "🔥", label: "إطفاء", number: "115" },
+        { icon: "👮", label: "شرطة", number: "104" },
+        { icon: "🏥", label: "طوارئ", number: "122" }
+    ]},
+    LY: { country: "ليبيا 🇱🇾", numbers: [
+        { icon: "🚑", label: "إسعاف", number: "1515" },
+        { icon: "🔥", label: "إطفاء", number: "1515" },
+        { icon: "👮", label: "شرطة", number: "1515" },
+        { icon: "🏥", label: "طوارئ", number: "193" }
+    ]},
+    US: { country: "United States 🇺🇸", numbers: [
+        { icon: "🚑", label: "Ambulance", number: "911" },
+        { icon: "🔥", label: "Fire", number: "911" },
+        { icon: "👮", label: "Police", number: "911" },
+        { icon: "☎️", label: "Poison Control", number: "1-800-222-1222" }
+    ]},
+    FR: { country: "France 🇫🇷", numbers: [
+        { icon: "🚑", label: "SAMU", number: "15" },
+        { icon: "🔥", label: "Pompiers", number: "18" },
+        { icon: "👮", label: "Police", number: "17" },
+        { icon: "🆘", label: "Urgences EU", number: "112" }
+    ]},
+    GB: { country: "United Kingdom 🇬🇧", numbers: [
+        { icon: "🚑", label: "Ambulance", number: "999" },
+        { icon: "🔥", label: "Fire", number: "999" },
+        { icon: "👮", label: "Police", number: "999" },
+        { icon: "🏥", label: "NHS", number: "111" }
+    ]},
+    TR: { country: "Türkiye 🇹🇷", numbers: [
+        { icon: "🚑", label: "Ambulans", number: "112" },
+        { icon: "🔥", label: "İtfaiye", number: "110" },
+        { icon: "👮", label: "Polis", number: "155" },
+        { icon: "🛡️", label: "Jandarma", number: "156" }
+    ]},
+    DEFAULT: { country: "🌍 International", numbers: [
+        { icon: "🚑", label: "Emergency", number: "112" },
+        { icon: "🔥", label: "Fire", number: "112" },
+        { icon: "👮", label: "Police", number: "112" },
+        { icon: "🏥", label: "Medical", number: "112" }
+    ]}
+};
+
+// ============================================================
+// 3. App state
+// ============================================================
+let currentLang = 'ar';
+let currentUser = null;
+let userLocation = null;
+
+// ============================================================
+// 4. Language
+// ============================================================
+function setLanguage(lang) {
+    currentLang = lang;
+    const t = i18n[lang];
+    document.getElementById('html-tag').dir = t.dir;
+    document.getElementById('html-tag').lang = lang;
+    document.body.style.fontFamily = lang === 'ar'
+        ? "'Tajawal', sans-serif"
+        : "'Space Grotesk', sans-serif";
+
+    const map = {
+        't-global': 'global', 't-title': 'title', 't-welcome': 'welcome',
+        't-f1': 'f1', 't-f2': 'f2', 't-f3': 'f3', 't-f4': 'f4',
+        't-login-btn': 'loginBtn', 't-logged-as': 'loggedAs',
+        't-pay-title': 'payTitle', 't-pay-desc': 'payDesc',
+        't-pay-info': 'payInfo', 't-pay-btn': 'payBtn',
+        't-secure': 'secure', 't-active': 'active',
+        't-results-title': 'resultsTitle', 't-emerg-title': 'emergTitle',
+        't-map-btn': 'mapBtn', 't-reset': 'reset'
+    };
+    for (const [id, key] of Object.entries(map)) {
+        const el = document.getElementById(id);
+        if (el) el.innerText = t[key];
+    }
+    ['ar','en','fr'].forEach(l =>
+        document.getElementById('lang-'+l)?.classList.toggle('active', l === lang)
+    );
+}
+
+// ============================================================
+// 5. Toast
+// ============================================================
+function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    setTimeout(() => t.className = 'toast', 3000);
+}
+
+// ============================================================
+// 6. PiService — Authentication only (no API key required)
+//
+// Requirements implemented:
+//   ✅ Pi.init() treated as Promise, fully awaited
+//   ✅ Pi.authenticate() called only after init resolves
+//   ✅ "username" scope used
+//   ✅ accessToken sent to GET /v2/me for validation
+//   ✅ Auto-triggered on load + manual sign-in button
+// ============================================================
+class PiService {
+    constructor() {
+        this.user        = null;
+        this.accessToken = null;
+        this._piReady    = false;
+    }
+
+    // Step A: await Pi.init fully before anything else
+    async init() {
+        try {
+            await Pi.init({ version: "2.0", sandbox: false });
+            this._piReady = true;
+            console.log('[Pi] SDK ready');
+        } catch (e) {
+            console.warn('[Pi] SDK init failed:', e);
+        }
+    }
+
+    // Step B: authenticate with "username" scope
+    async login(scopes = ['username']) {
+        if (!this._piReady) throw new Error('Pi SDK not ready');
+
+        const auth = await Pi.authenticate(scopes, (payment) => {
+            // incomplete payment handler — required by SDK
+            console.warn('[Pi] Incomplete payment found:', payment?.identifier);
+        });
+
+        this.user        = auth.user;
+        this.accessToken = auth.accessToken;
+
+        // Step C: validate token via GET /v2/me (no API key needed)
+        await this._validateSession(auth.accessToken);
+
+        return { success: true, user: auth.user, accessToken: auth.accessToken };
+    }
+
+    // Step C: GET https://api.minepi.com/v2/me
+    //         Authorization: Bearer <accessToken>
+    //         No Pi Network API key required for this endpoint
+    async _validateSession(accessToken) {
+        try {
+            const res = await fetch('https://api.minepi.com/v2/me', {
+                method: 'GET',
+                headers: { 'Authorization': 'Bearer ' + accessToken }
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const me = await res.json();
+            console.log('[Pi] Session validated for:', me.username);
+            // Session established — your backend would issue a JWT here
+        } catch (e) {
+            // CORS blocks this call from regular browsers.
+            // Inside Pi Browser it works natively.
+            // In production: proxy this call through your own backend.
+            console.warn('[Pi] /v2/me validation skipped (CORS/dev):', e.message);
+        }
+    }
+}
+
+const piService = new PiService();
+
+// ============================================================
+// 7. login() — auto-triggered on load + called by sign-in button
+// ============================================================
+async function login() {
+    const btn = document.getElementById('btn-login');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner"></div> <span>' + i18n[currentLang].verifying + '</span>';
+    }
+
+    try {
+        const result = await piService.login(['username']);
+        currentUser = result.user;
+        showScreen('payment');
+        document.getElementById('username-display').textContent = '@' + currentUser.username;
+        showToast('✅ ' + currentUser.username, 'success');
+    } catch (e) {
+        console.error('[login] error:', e);
+        showToast(i18n[currentLang].authError, 'error');
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<span>π</span> <span id="t-login-btn">'
+                + i18n[currentLang].loginBtn + '</span>';
+        }
+    }
+}
+
+// ============================================================
+// 8. Payment — Pi.createPayment with approve/complete callbacks
+// ============================================================
+async function startPayment() {
+    const btn = document.getElementById('btn-pay');
+    const t   = i18n[currentLang];
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> ' + t.processing;
+
+    const callbacks = {
+        onReadyForServerApproval: async (paymentId) => {
+            // In production: POST paymentId to your backend
+            // Your backend calls POST /v2/payments/{paymentId}/approve
+            // with Authorization: Key YOUR_PI_API_KEY
+            console.log('[Payment] Ready for approval:', paymentId);
+        },
+        onReadyForServerCompletion: async (paymentId, txid) => {
+            // In production: POST paymentId+txid to your backend
+            // Your backend calls POST /v2/payments/{paymentId}/complete
+            console.log('[Payment] Ready for completion:', paymentId, txid);
+            showToast(t.paySuccess, 'success');
+            await getLocation();
+        },
+        onCancel: (paymentId) => {
+            console.log('[Payment] Cancelled:', paymentId);
+            showToast('❌ تم إلغاء الدفع', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<span>🔓</span> <span>' + t.payBtn + '</span>';
+        },
+        onError: (error) => {
+            console.error('[Payment] Error:', error);
+            showToast(t.payError, 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<span>🔓</span> <span>' + t.payBtn + '</span>';
+        }
+    };
+
+    try {
+        await Pi.createPayment({
+            amount: 0.1,
+            memo: "Doctor Locator - Emergency & Location Service",
+            metadata: { uid: currentUser?.uid || '', service: 'doctor_location' }
+        }, callbacks);
+    } catch (e) {
+        console.error('[Payment] createPayment error:', e);
+        showToast(t.payError, 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔓</span> <span>' + t.payBtn + '</span>';
+    }
+}
+
+// ============================================================
+// 9. Geolocation + reverse geocoding
+// ============================================================
+async function getLocation() {
+    showScreen('results');
+    document.getElementById('location-text').textContent = i18n[currentLang].locating;
+
+    if (!navigator.geolocation) {
+        document.getElementById('location-text').textContent = i18n[currentLang].geoError;
+        loadEmergency('DEFAULT');
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            userLocation = { lat, lon };
+
+            document.getElementById('map-link').href =
+                `https://www.google.com/maps/search/hospital+doctor/@${lat},${lon},15z`;
+
+            try {
+                const res  = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`
+                );
+                const data = await res.json();
+                const code = data.address?.country_code?.toUpperCase() || 'DEFAULT';
+
+                document.getElementById('location-text').textContent =
+                    `📍 ${data.address?.city || data.address?.town || ''}, ${data.address?.country || ''}`;
+
+                loadEmergency(code);
+            } catch {
+                document.getElementById('location-text').textContent =
+                    `📍 ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+                loadEmergency('DEFAULT');
+            }
+        },
+        (err) => {
+            console.error(err);
+            document.getElementById('location-text').textContent = i18n[currentLang].geoError;
+            loadEmergency('DEFAULT');
+        },
+        { timeout: 10000, enableHighAccuracy: true }
+    );
+}
+
+// ============================================================
+// 10. Emergency numbers
+// ============================================================
+function loadEmergency(code) {
+    const data = emergencyDB[code] || emergencyDB['DEFAULT'];
+    document.getElementById('emerg-country').textContent = data.country;
+    const grid = document.getElementById('emerg-contacts');
+    grid.innerHTML = '';
+    data.numbers.forEach(item => {
+        const a = document.createElement('a');
+        a.href = 'tel:' + item.number;
+        a.className = 'emerg-item';
+        a.innerHTML = `
+            <div class="emerg-item-icon">${item.icon}</div>
+            <div class="emerg-item-label">${item.label}</div>
+            <div class="emerg-item-number">${item.number}</div>`;
+        grid.appendChild(a);
+    });
+}
+
+// ============================================================
+// 11. Screen management
+// ============================================================
+function showScreen(name) {
+    ['login','payment','results'].forEach(s =>
+        document.getElementById('screen-'+s).classList.toggle('hidden', s !== name)
+    );
+    const idx = { login:0, payment:1, results:2 }[name];
+    ['dot1','dot2','dot3'].forEach((id,i) =>
+        document.getElementById(id).classList.toggle('active', i === idx)
+    );
+}
+
+function resetApp() {
+    showScreen('login');
+    userLocation = null;
+}
+
+// ============================================================
+// 12. Boot — await Pi.init fully, then auto-trigger login()
+// ============================================================
+window.onload = async () => {
+    setLanguage('ar');
+    await piService.init();  // fully awaited before authenticate
+    login();                 // auto-trigger on load
+};
+</script>
+</body>
+</html>
